@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV - Griselda Eliana Romano</title>
+    <style>
+        :root {
+            --primary-color: #2c2c2c; 
+            --secondary-color: #444;
+            --bg-sidebar: #f4f4f4;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #e9ecef;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- EDITOR (IZQUIERDA) --- */
+        .editor-panel {
+            flex: 1;
+            min-width: 340px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            height: 95vh;
+            overflow-y: auto;
+        }
+
+        .editor-panel h2 { color: var(--primary-color); border-bottom: 2px solid #eee; margin-top: 0; }
+        .editor-panel h3 { background: #f0f0f0; padding: 8px 10px; border-radius: 4px; font-size: 14px; margin-top: 20px; color: #333; font-weight: bold; }
+
+        .form-group { margin-bottom: 10px; }
+        label { display: block; margin-bottom: 3px; font-weight: 600; font-size: 12px; color: #666; }
+        
+        input[type="text"], input[type="email"], input[type="tel"], input[type="number"], textarea {
+            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; box-sizing: border-box; font-size: 13px;
+        }
+        textarea { resize: vertical; height: 50px; }
+
+        /* Controles de Habilidades */
+        .skill-controls {
+            display: flex; gap: 5px; align-items: flex-end; background: #fafafa; padding: 10px; border: 1px solid #eee; border-radius: 5px;
+        }
+        .skill-input-group { flex: 1; }
+        .skill-range { width: 100%; cursor: pointer; }
+        .btn-add-skill {
+            background: var(--primary-color); color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; height: 35px;
+        }
+        .skill-list-editor { list-style: none; padding: 0; margin-top: 10px; }
+        .skill-list-editor li {
+            display: flex; justify-content: space-between; background: #fff; border: 1px solid #ddd; padding: 5px; margin-bottom: 5px; border-radius: 4px; font-size: 12px; align-items: center;
+        }
+        .btn-delete { color: red; cursor: pointer; font-weight: bold; margin-left: 10px; border: none; background: none;}
+
+        .btn-action {
+            background-color: var(--primary-color); color: white; border: none; padding: 12px; width: 100%;
+            font-size: 16px; border-radius: 4px; cursor: pointer; margin-top: 15px; font-weight: bold;
+            transition: background 0.3s;
+        }
+        .btn-action:hover { opacity: 0.9; }
+
+        /* --- VISTA PREVIA (DERECHA) - HOJA A4 --- */
+        .preview-panel {
+            flex: 1.6;
+            display: flex;
+            justify-content: center;
+            background: #555;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        #cv-sheet {
+            background: white;
+            width: 210mm;
+            height: 297mm; /* A4 Fijo */
+            overflow: hidden; 
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+            display: flex;
+            position: relative;
+        }
+
+        /* --- LAYOUT DEL CV --- */
+        
+        /* BARRA LATERAL (34%) */
+        .cv-sidebar {
+            width: 34%;
+            background-color: var(--bg-sidebar);
+            padding: 25px 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+
+        /* FOTO */
+        .profile-container {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            border: 4px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 0 auto 20px auto;
+            background-color: #ddd;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .profile-img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-placeholder { font-size: 40px; color: #999; display: none; }
+
+        /* Sidebar Headers */
+        .sidebar-title {
+            color: var(--primary-color); font-weight: 800; text-transform: uppercase;
+            border-bottom: 2px solid #ccc; margin: 25px 0 10px 0; padding-bottom: 2px; font-size: 13px; letter-spacing: 1px;
+        }
+
+        /* Contacto */
+        .contact-item {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12px; color: #444;
+        }
+        .icon-box {
+            background: var(--primary-color); width: 22px; height: 22px; border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; flex-shrink: 0;
+        }
+        .icon-svg { width: 12px; height: 12px; fill: white; }
+
+        /* ESTILOS DE LAS GRÁFICAS DE HABILIDADES */
+        .skills-container { margin-top: 10px; }
+        .skill-item { margin-bottom: 12px; }
+        .skill-info {
+            display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: #444; margin-bottom: 3px;
+        }
+        .skill-bar-track {
+            width: 100%; background-color: #ddd; height: 8px; border-radius: 4px; overflow: hidden;
+        }
+        .skill-bar-fill {
+            height: 100%; border-radius: 4px; display: block;
+            /* El ancho y color se ponen por JS inline */
+        }
+
+        /* Listas Sidebar */
+        .sidebar-list { font-size: 12px; color: #444; line-height: 1.5; }
+        .sidebar-list strong { display: block; color: #000; margin-top: 8px; font-size: 13px;}
+
+
+        /* COLUMNA PRINCIPAL (66%) */
+        .cv-main {
+            width: 66%;
+            padding: 35px 30px;
+            box-sizing: border-box;
+        }
+
+        .main-header {
+            border-bottom: 3px solid var(--primary-color);
+            padding-bottom: 15px; margin-bottom: 25px;
+        }
+        .main-header h1 {
+            margin: 0; color: var(--primary-color); font-size: 34px; text-transform: uppercase; line-height: 1; font-weight: 800;
+        }
+        .main-header h3 {
+            margin: 5px 0 0 0; color: #666; font-weight: 500; font-size: 16px; letter-spacing: 2px; text-transform: uppercase;
+        }
+
+        .main-section { margin-bottom: 20px; }
+        .main-title {
+            font-size: 16px; font-weight: 700; color: var(--secondary-color);
+            text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+        }
+        .main-title::before {
+            content: ''; display: block; width: 5px; height: 20px; background: var(--primary-color);
+        }
+
+        .main-text { font-size: 13px; line-height: 1.5; color: #444; white-space: pre-line; text-align: justify; }
+
+        /* Video Box */
+        .video-box-sidebar {
+            width: 100%; background: #fff; border: 1px solid #ddd; padding: 4px; border-radius: 5px; margin-top: 5px;
+        }
+        .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: black; }
+        .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+        .video-link-print { display: none; font-size: 10px; word-break: break-all; text-align: center; margin-top: 5px; }
+
+
+        /* --- IMPRESIÓN --- */
+        @media print {
+            body { background: white; padding: 0; margin: 0; }
+            .editor-panel { display: none; }
+            .preview-panel { padding: 0; background: white; display: block; }
+            .main-container { display: block; }
+            #cv-sheet { width: 100%; height: auto; box-shadow: none; margin: 0; }
+            .video-wrapper { display: none; }
+            .video-link-print { display: block; color: black; }
+            .video-box-sidebar { border: 1px dashed #999; background: #eee; }
+            .skill-bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        }
+    </style>
+</head>
+<body onload="cargarDatosIniciales()">
+
+<div class="main-container">
+
+    <!-- PANEL DE EDICIÓN -->
+    <div class="editor-panel">
+        <h2>Editar Perfil</h2>
+        
+        <div class="form-group">
+            <label>Color Principal (Tema):</label>
+            <input type="color" id="colorPicker" value="#2c2c2c" oninput="cambiarColor()" style="height: 35px; padding: 0; width: 50px;">
+        </div>
+
+        <div class="form-group">
+            <label>Subir Foto:</label>
+            <input type="file" accept="image/*" onchange="cargarFotoManual(event)">
+        </div>
+
+        <h3>1. Datos Personales</h3>
+        <div class="form-group"><input type="text" id="nombre" value="Griselda Eliana" oninput="actualizar()"></div>
+        <div class="form-group"><input type="text" id="apellido" value="Romano" oninput="actualizar()"></div>
+        <div class="form-group"><input type="text" id="profesion" placeholder="Título Profesional" oninput="actualizar()"></div>
+        <div class="form-group"><input type="number" id="edad" value="28" oninput="actualizar()" placeholder="Edad"></div>
+
+        <h3>2. Contacto</h3>
+        <div class="form-group">
+            <label>Calle y Número:</label>
+            <input type="text" id="domicilio" placeholder="Ej: Av. San Martín 1234" oninput="actualizar()">
+        </div>
+        <div class="form-group">
+            <label>Localidad / Provincia:</label>
+            <input type="text" id="localidad" placeholder="Ej: Córdoba Capital" oninput="actualizar()">
+        </div>
+        <div class="form-group"><input type="email" id="email" placeholder="Email" oninput="actualizar()"></div>
+        <div class="form-group"><input type="tel" id="celular" placeholder="Celular" oninput="actualizar()"></div>
+        <div class="form-group"><input type="text" id="videoUrl" placeholder="Link Video YouTube" oninput="actualizarVideo()"></div>
+
+        <h3>3. Experiencia (Derecha)</h3>
+        <div class="form-group">
+            <label>Carta de Presentación:</label>
+            <textarea id="carta" style="height: 70px;" oninput="actualizar()"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Experiencia Laboral:</label>
+            <textarea id="trabajos" style="height: 70px;" placeholder="Puesto, Empresa..." oninput="actualizar()"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Pasantías:</label>
+            <textarea id="pasantias" placeholder="Detalles de pasantías..." oninput="actualizar()"></textarea>
+        </div>
+
+        <h3>4. Educación (Izquierda)</h3>
+        <div class="form-group">
+            <label>Estudios Superiores:</label>
+            <textarea id="estudios" oninput="actualizar()"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Cursos y Talleres:</label>
+            <textarea id="cursos" oninput="actualizar()"></textarea>
+        </div>
+
+        <h3>5. Gráficas de Habilidades</h3>
+        <div class="skill-controls">
+            <div class="skill-input-group">
+                <input type="text" id="newSkillName" placeholder="Habilidad (ej. Liderazgo)" style="margin-bottom:5px;">
+                <label>Nivel:</label>
+                <input type="range" id="newSkillLevel" class="skill-range" min="10" max="100" value="80">
+            </div>
+            <div style="text-align:center;">
+                <label>Color</label>
+                <input type="color" id="newSkillColor" value="#7B1FA2" style="height:30px; width:30px; padding:0; border:none;">
+            </div>
+            <button class="btn-add-skill" onclick="agregarHabilidad()">Agregar</button>
+        </div>
+        <ul id="skillsListEditor" class="skill-list-editor">
+            <!-- Aquí se agregan las habilidades -->
+        </ul>
+
+        <button class="btn-action" onclick="window.print()">Descargar PDF</button>
+    </div>
+
+    <!-- VISTA PREVIA (HOJA A4) -->
+    <div class="preview-panel">
+        <div id="cv-sheet">
+            
+            <!-- COLUMNA LATERAL (Izquierda) -->
+            <div class="cv-sidebar">
+                
+                <!-- FOTO -->
+                <div class="profile-container">
+                    <img id="out-foto" src="foto_griselda.jpg" class="profile-img" alt="Foto" onerror="fotoError()">
+                    <span class="profile-placeholder" id="placeholder-icon">📷</span>
+                </div>
+
+                <!-- VIDEO -->
+                <div id="video-section" style="display:none; margin-bottom: 15px;">
+                    <div class="video-box-sidebar">
+                        <div style="font-size:10px; text-align:center; margin-bottom:2px;">Video Presentación</div>
+                        <div class="video-wrapper">
+                            <iframe id="video-frame" src=""></iframe>
+                        </div>
+                        <div class="video-link-print" id="out-video-link"></div>
+                    </div>
+                </div>
+
+                <!-- CONTACTO -->
+                <div class="sidebar-title">Contacto</div>
+                
+                <!-- Domicilio -->
+                <div class="contact-item">
+                    <div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+                    <span id="out-domicilio">Domicilio</span>
+                </div>
+                
+                <!-- Localidad (NUEVO) -->
+                <div class="contact-item">
+                    <div class="icon-box">
+                        <!-- Ícono de Edificio/Ciudad -->
+                        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M15 11V5l-3-3-3 3v2H2v11h18V11h-5zm-8 8H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm6 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm6 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg>
+                    </div>
+                    <span id="out-localidad">Localidad</span>
+                </div>
+
+                <!-- Email -->
+                <div class="contact-item">
+                    <div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+                    <span id="out-email">email@gmail.com</span>
+                </div>
+                
+                <!-- Celular -->
+                <div class="contact-item">
+                    <div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 1.25 0 2.45.2 3.57.57.35.13.74.04 1.02-.24l2.2-2.2z"/></svg></div>
+                    <span id="out-celular">Celular</span>
+                </div>
+                
+                <!-- Edad -->
+                <div class="contact-item">
+                    <div class="icon-box"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></div>
+                    <span id="out-edad">28 años</span>
+                </div>
+
+                <!-- GRÁFICAS DE HABILIDADES -->
+                <div class="sidebar-title" id="title-habilidades">Habilidades</div>
+                <div id="out-skills-container" class="skills-container">
+                    <!-- Aquí se pintan las barras -->
+                </div>
+
+                <!-- EDUCACIÓN -->
+                <div class="sidebar-title">Formación</div>
+                <div class="sidebar-list">
+                    <div id="out-estudios" style="margin-bottom: 10px;"></div>
+                </div>
+
+                <div class="sidebar-title">Cursos</div>
+                <div class="sidebar-list" id="out-cursos"></div>
+
+            </div>
+
+            <!-- COLUMNA PRINCIPAL (Derecha) -->
+            <div class="cv-main">
+                
+                <div class="main-header">
+                    <h1 id="out-nombre-completo">GRISELDA ELIANA ROMANO</h1>
+                    <h3 id="out-profesion">TU TÍTULO AQUÍ</h3>
+                </div>
+
+                <!-- Carta -->
+                <div class="main-section">
+                    <div class="main-title">Carta de Presentación</div>
+                    <div class="main-text" id="out-carta">Redacta tu carta...</div>
+                </div>
+
+                <!-- Trabajos -->
+                <div class="main-section">
+                    <div class="main-title">Experiencia Laboral</div>
+                    <div class="main-text" id="out-trabajos">Describe tus trabajos anteriores...</div>
+                </div>
+
+                <!-- Pasantías -->
+                <div class="main-section" id="section-pasantias">
+                    <div class="main-title">Pasantías y Prácticas</div>
+                    <div class="main-text" id="out-pasantias">Describe tus pasantías...</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Variables para las habilidades
+    let skills = [
+        { name: "Trabajo en Equipo", level: 90, color: "#9C27B0" },
+        { name: "Comunicación", level: 80, color: "#E91E63" }
+    ];
+
+    function cargarDatosIniciales() {
+        actualizar();
+        renderSkills();
+    }
+
+    // --- Lógica de Habilidades (Gráficas) ---
+    function agregarHabilidad() {
+        const name = document.getElementById('newSkillName').value;
+        const level = document.getElementById('newSkillLevel').value;
+        const color = document.getElementById('newSkillColor').value;
+
+        if(name.trim() !== "") {
+            skills.push({ name, level, color });
+            document.getElementById('newSkillName').value = ""; // Limpiar input
+            renderSkills();
+        }
+    }
+
+    function borrarHabilidad(index) {
+        skills.splice(index, 1);
+        renderSkills();
+    }
+
+    function renderSkills() {
+        const containerPreview = document.getElementById('out-skills-container');
+        const listEditor = document.getElementById('skillsListEditor');
+        const titleHabilidades = document.getElementById('title-habilidades');
+
+        // Limpiar
+        containerPreview.innerHTML = "";
+        listEditor.innerHTML = "";
+
+        if (skills.length === 0) {
+            titleHabilidades.style.display = 'none';
+        } else {
+            titleHabilidades.style.display = 'block';
+        }
+
+        skills.forEach((skill, index) => {
+            // 1. Render en Vista Previa (Gráficas)
+            const skillItem = document.createElement('div');
+            skillItem.className = 'skill-item';
+            skillItem.innerHTML = `
+                <div class="skill-info">
+                    <span>${skill.name}</span>
+                    <span>${skill.level}%</span>
+                </div>
+                <div class="skill-bar-track">
+                    <span class="skill-bar-fill" style="width: ${skill.level}%; background-color: ${skill.color};"></span>
+                </div>
+            `;
+            containerPreview.appendChild(skillItem);
+
+            // 2. Render en Editor (Lista para borrar)
+            const editorItem = document.createElement('li');
+            editorItem.innerHTML = `
+                <span style="color:${skill.color}; font-weight:bold;">●</span> ${skill.name} (${skill.level}%)
+                <button class="btn-delete" onclick="borrarHabilidad(${index})">X</button>
+            `;
+            listEditor.appendChild(editorItem);
+        });
+    }
+
+    // --- Lógica General del CV ---
+    function fotoError() {
+        document.getElementById('out-foto').style.display = 'none';
+        document.getElementById('placeholder-icon').style.display = 'block';
+    }
+    function cargarFotoManual(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('out-foto');
+                const placeholder = document.getElementById('placeholder-icon');
+                img.src = e.target.result; img.style.display = 'block'; placeholder.style.display = 'none';
+            }
+            reader.readAsDataURL(file);
+        }
+    }
+
+    function actualizar() {
+        const nombre = document.getElementById('nombre').value;
+        const apellido = document.getElementById('apellido').value;
+        document.getElementById('out-nombre-completo').innerText = nombre + ' ' + apellido;
+        document.getElementById('out-edad').innerText = document.getElementById('edad').value + ' años';
+        
+        const set = (idIn, idOut, def) => {
+            const val = document.getElementById(idIn).value;
+            document.getElementById(idOut).innerText = val ? val : def;
+        };
+
+        set('profesion', 'out-profesion', '');
+        set('domicilio', 'out-domicilio', 'Domicilio');
+        set('localidad', 'out-localidad', 'Localidad'); // NUEVO CAMPO
+        set('email', 'out-email', 'Correo');
+        set('celular', 'out-celular', 'Teléfono');
+        
+        set('carta', 'out-carta', 'Describe tus objetivos...');
+        set('trabajos', 'out-trabajos', '- Puesto, Empresa (Año)\nDescripción...');
+        
+        const pasantiasVal = document.getElementById('pasantias').value;
+        if(pasantiasVal.trim() === "") {
+            document.getElementById('section-pasantias').style.display = 'none';
+        } else {
+            document.getElementById('section-pasantias').style.display = 'block';
+            document.getElementById('out-pasantias').innerText = pasantiasVal;
+        }
+
+        set('estudios', 'out-estudios', 'Universitarios / Terciarios...');
+        set('cursos', 'out-cursos', '- Curso A\n- Taller B');
+    }
+
+    function cambiarColor() {
+        document.documentElement.style.setProperty('--primary-color', document.getElementById('colorPicker').value);
+    }
+
+    function actualizarVideo() {
+        const url = document.getElementById('videoUrl').value;
+        const section = document.getElementById('video-section');
+        const frame = document.getElementById('video-frame');
+        const linkTxt = document.getElementById('out-video-link');
+        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+        const match = url.match(regExp);
+        if (match && match[2].length === 11) {
+            section.style.display = 'block';
+            frame.src = 'https://www.youtube.com/embed/' + match[2];
+            linkTxt.innerText = url;
+        } else {
+            section.style.display = 'none';
+        }
+    }
+</script>
+
+</body>
+</html>
